@@ -23,6 +23,12 @@ canvas{display:block;width:100%;background:#8173b0}
 #scores{line-height:2;text-align:left;font-variant-numeric:tabular-nums}
 #scores div{display:flex;gap:30px;justify-content:space-between}
 #scores .me{color:#bb3658}
+#result{overflow:auto}
+#card{padding:12px 20px}
+#loot{display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;padding:5px 10px;margin-top:7px}
+#lootIcon{width:45px;height:34px;object-fit:contain}
+#gearWarning{font-size:12px;color:#a52b3c}
+@media(max-width:370px),(max-height:540px){#scores{line-height:1.5}#title{font-size:20px;margin-bottom:5px}}
 button{font:inherit;cursor:pointer;border:0;border-radius:18px;width:100%;padding:14px;background:#ffda75;color:#39263e;font-size:19px;font-weight:900;box-shadow:0 5px 0 #d6824e;touch-action:manipulation}
 button:active{translate:0 3px;box-shadow:0 2px 0 #d6824e}
 button:disabled{opacity:.7}p{margin:15px 0 0;text-align:center;font-size:13px;color:#efe7ff}
@@ -35,14 +41,99 @@ a{color:#ffdd97;text-decoration:none}nav{text-align:center;font-size:13px;margin
 <canvas width="1200" height="1380" aria-label="맨 아래 분홍색 이름표가 앙아지예요. 모래성을 뛰어넘어 먼저 도착하세요."></canvas>
 <div id="hud"><div class="row"><span id="rank">출발 준비</span><span id="distance">0 / 100 m</span><span id="clock">0.00초</span></div><div id="bar"><div id="progress"></div></div></div>
 <div id="msg" role="status">맨 아래 앙아지가 내 선수예요!</div>
-<div id="result" hidden><div id="card"><h2 id="title"></h2><div id="scores"></div></div></div>
+<div id="result" hidden><div id="card"><h2 id="title"></h2><div id="scores"></div>
+<button id="loot"><img id="lootIcon" alt=""><span id="lootName"></span><span id="equipLabel"></span></button></div></div>
 </section>
 <footer><button id="action" disabled>준비 중…</button>
+<div id="gearWarning" hidden>장비 저장 불가 · 브라우저 저장 설정을 확인해 주세요.</div>
 <p>자동으로 달려요. 모래성 앞에서 화면을 톡 눌러 점프!</p>
 <nav><a href="./index.html">앙아지 키우기 ↗</a></nav>
 </footer>
 </main>
 <script>
+const slots={hat:'모자',eyes:'안경',neck:'목 장식'};
+const catalog=[];
+function accessory(slot,id,name,art){
+  const h=slot==='hat'?80:slot==='eyes'?44:68;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="360" height="${h*3}" viewBox="0 0 120 ${h}">
+    <defs><linearGradient id="shine" x2="0" y2="1"><stop stop-color="white" stop-opacity=".36"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient></defs>
+    <g stroke="#562e43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${art}</g></svg>`;
+  catalog.push({slot,id,name,src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+}
+accessory('hat','santa','산타 모자',`
+  <path fill="#ed364d" d="M10 63Q24 -5 74 6Q99 10 106 36L91 41L81 30L105 65Z"/>
+  <path stroke="#ff9392" stroke-width="5" fill="none" d="M25 43Q35 17 55 15"/>
+  <circle cx="104" cy="39" r="13" fill="#fffaf1"/>
+  <path fill="#fffaf1" d="M10 54Q60 42 107 55Q121 72 104 76Q60 66 11 76Q-2 67 10 54Z"/>`);
+accessory('hat','gold','별빛 왕관',`
+  <path fill="#ffbf35" d="M19 71L6 24L38 42L60 9L82 42L114 24L101 71Z"/>
+  <path fill="#ffef89" d="M18 60H102V74H18Z"/>
+  <path fill="#ff5675" d="M60 30L70 43L60 55L50 43Z"/>
+  <g fill="#ffed88"><circle cx="7" cy="23" r="6"/><circle cx="60" cy="8" r="6"/><circle cx="113" cy="23" r="6"/></g>`);
+accessory('hat','cap','바다 야구모자',`
+  <path fill="#528cfc" d="M9 60Q8 13 56 12Q97 12 99 59Z"/>
+  <path fill="#285ac6" d="M10 58Q94 41 117 65Q119 77 91 72L22 63Z"/>
+  <path stroke="#fff" stroke-width="5" fill="none" d="M43 38Q50 26 57 38T71 38"/>
+  <ellipse fill="#f7cc57" cx="54" cy="12" rx="8" ry="5"/>`);
+accessory('hat','frog','개구리 벙거지',`
+  <path fill="#72cf84" d="M15 60Q16 15 60 15T105 60Z"/>
+  <g fill="#edffe7"><circle cx="35" cy="21" r="15"/><circle cx="85" cy="21" r="15"/></g>
+  <circle cx="35" cy="23" r="5"/><circle cx="85" cy="23" r="5"/>
+  <path fill="none" d="M49 38Q60 49 71 38"/>
+  <path fill="#97eb96" d="M13 53Q60 46 107 53L118 70Q60 62 2 70Z"/>`);
+function glasses(id,name,shape,frame,lens){
+  const side=`<path d="${shape}" fill="${lens}"/><path d="${shape}" fill="url(#shine)"/><path d="M12 17L19 10M17 21L25 13" stroke="white" opacity=".72" stroke-width="2"/>`;
+  accessory('eyes',id,name,`<g stroke="${frame}" stroke-width="3"><path d="M1 15H10M40 20Q60 10 80 20M110 15H119" fill="none"/>${side}<g transform="translate(120) scale(-1 1)">${side}</g></g>`);
+}
+glasses('sun','블랙 선글라스','M3 9Q21 5 43 10Q46 39 23 38Q3 39 3 9Z','#221d33','#242743');
+glasses('heart','하트 선글라스','M23 41Q-7 19 7 7Q14 1 23 10Q34 0 41 9Q50 21 23 41Z','#d32d63','#ff699e');
+glasses('round','동글이 안경','M4 22A18 18 0 1 0 40 22A18 18 0 1 0 4 22Z','#73482e','#ffeaba30');
+glasses('ice','오션 고글','M3 12L13 5H34L44 14L39 34L14 39L4 32Z','#224c98','#43ccea');
+accessory('neck','scarf','포근한 목도리',`
+  <path fill="#cc223d" d="M76 15L97 14L111 58L88 65Z"/>
+  <path stroke="#ffeac7" stroke-width="6" d="M88 54L106 48"/>
+  <path fill="#f44351" d="M6 3Q60 21 114 3Q124 26 105 31Q60 44 15 31Q-3 26 6 3Z"/>
+  <path stroke="#ff9387" fill="none" stroke-width="4" d="M14 13Q60 27 105 13"/>`);
+accessory('neck','bow','라일락 나비넥타이',`
+  <path fill="#9264e3" d="M60 25Q0 -15 11 28Q0 70 60 37Q120 70 109 28Q120 -15 60 25Z"/>
+  <path fill="#e1b9ff" d="M28 17L52 30L28 41L34 30ZM92 17L68 30L92 41L86 30Z"/>
+  <rect fill="#ffca67" x="48" y="17" rx="9" width="24" height="25"/>`);
+accessory('neck','bell','행운의 방울',`
+  <path stroke="#236f73" stroke-width="11" fill="none" d="M12 8Q60 38 108 8"/>
+  <circle fill="#ffcb40" cx="60" cy="39" r="22"/><path d="M39 35H81M60 47V61"/><circle cx="60" cy="47" r="4"/><circle fill="#fff" stroke="none" cx="53" cy="26" r="4"/>`);
+accessory('neck','band','별빛 반다나',`
+  <path fill="#3386d7" d="M3 4Q60 20 117 4L60 64Z"/>
+  <path fill="#fff5ac" d="M60 18L65 28L77 29L68 37L70 48L60 42L50 48L52 37L43 29L55 28Z"/>`);
+const closetKey='angaji-closet-1';
+let closet={owned:{},wear:{}};
+function loadCloset(){
+  try{
+    const data=JSON.parse(localStorage.getItem(closetKey));
+    if(data?.owned&&data?.wear)closet=data;
+  }catch{gearWarning()}
+}
+function gearWarning(){
+  document.getElementById('gearWarning').hidden=false;
+}
+function saveCloset(){
+  try{localStorage.setItem(closetKey,JSON.stringify(closet))}catch{gearWarning()}
+}
+function equipped(slot){
+  return catalog.find(item=>item.slot===slot&&item.id===closet.wear[slot]&&closet.owned[item.id]);
+}
+function giveGear(){
+  loadCloset();
+  const unseen=catalog.filter(item=>!closet.owned[item.id]);
+  const pool=unseen.length?unseen:catalog;
+  const item=pool[Math.floor(Math.random()*pool.length)];
+  const count=(closet.owned[item.id]||0)+1;
+  closet.owned[item.id]=count;saveCloset();
+  document.getElementById('lootIcon').src=item.src;
+  document.getElementById('lootName').textContent=`${item.name} ${count===1?'획득!':`×${count}`}`;
+  return item;
+}
+loadCloset();
+
 const $=id=>document.getElementById(id), c=document.querySelector('canvas').getContext('2d');
 c.scale(2,2);
 const sea=new Image(),dogs=new Image();
@@ -58,6 +149,29 @@ function record(){
 record();
 let mode='ready',time=0,last=0,jumpAt=-1,slowUntil=0,boostUntil=0,messageUntil=0,next=0,cleared=0;
 let meters=[0,0,0],times=[0,0,0],speed=[];
+const outfit={};
+function dressRunner(){
+  loadCloset();
+  for(const slot of Object.keys(slots)){
+    const item=equipped(slot);
+    if(!item){delete outfit[slot];continue}
+    const img=new Image();
+    img.onload=()=>{if(mode==='ready')draw()};
+    img.src=item.src;outfit[slot]=img;
+  }
+}
+function drawGear(x,top,w,frame){
+  const phase=frame*Math.PI/6;
+  const cx=x+w*(43+6*Math.sin(phase))/840;
+  const cy=top+w*(245+15*Math.cos(phase)+8*Math.sin(phase))/840;
+  function layer(slot,dx,dy,width){
+    const img=outfit[slot];
+    if(img?.naturalWidth)c.drawImage(img,cx+dx*w,cy+dy*w,width*w,width*w*img.naturalHeight/img.naturalWidth);
+  }
+  layer('neck',-.19,.125,.28);
+  layer('hat',-.135,-.30,.29);
+  layer('eyes',-.09,-.08,.34);
+}
 function hud(){
   $('distance').textContent=Math.floor(meters[2])+' / 100 m';
   $('progress').style.width=meters[2]+'%';
@@ -65,6 +179,7 @@ function hud(){
   $('rank').textContent=mode==='run'||mode==='done'?1+meters.slice(0,2).filter((m,i)=>times[2]?times[i]<times[2]:m>meters[2]).length+'위 / 3':'출발 준비';
 }
 function start(){
+  dressRunner();
   meters=[0,0,0];times=[0,0,0];
   speed=[5.77+Math.random()*.17,5.98+Math.random()*.1];
   mode='count';time=-2.4;next=cleared=slowUntil=boostUntil=messageUntil=0;jumpAt=-1;
@@ -79,13 +194,19 @@ function input(){
 $('action').onclick=input;
 $('track').onpointerdown=e=>{if(e.isPrimary&&e.button===0&&mode!=='done')input()};
 document.onkeydown=e=>{
-  if((e.code==='Space'||e.code==='ArrowUp')&&e.target.tagName!=='A'){
+  if((e.code==='Space'||e.code==='ArrowUp')&&e.target.tagName!=='A'&&e.target!==$('loot')){
     e.preventDefault();if(!e.repeat)input();
   }
 };
 document.addEventListener('visibilitychange',()=>last=performance.now());
 function end(){
   mode='done';$('msg').textContent='';$('result').hidden=false;$('action').textContent='다시 달리기 ↻';
+  const reward=giveGear();
+  $('equipLabel').textContent='· 착용';$('loot').disabled=false;
+  $('loot').onclick=()=>{
+    loadCloset();closet.wear[reward.slot]=reward.id;saveCloset();
+    $('equipLabel').textContent='· 착용 중';$('loot').disabled=true;
+  };
   const order=[0,1,2].sort((a,b)=>times[a]-times[b]);
   const won=order[0]===2,high=!best||time<best;
   if(high){
@@ -173,6 +294,7 @@ function draw(){
     if(!me)c.filter=i===0?'brightness(.62) saturate(1.5)':'grayscale(.9)';
     if(me&&time<slowUntil&&running)c.globalAlpha=.55+.4*Math.sin(time*36);
     c.drawImage(dogs,frame%4*240,Math.floor(frame/4)*186,240,186,x-w/2,top,w,w*.775);
+    if(me)drawGear(x,top,w,frame);
     c.restore();
     if(me&&running&&time<boostUntil){
       for(let j=0;j<3;j++)rect(x-95+j%2*10,top+48+j*13,29,5,'#fffbe3',3);
@@ -191,6 +313,6 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 Promise.all([dogs.decode(),sea.decode()]).then(()=>{
-  draw();$('action').disabled=false;$('action').textContent='경주 시작  ▶';requestAnimationFrame(loop);
+  dressRunner();draw();$('action').disabled=false;$('action').textContent='경주 시작  ▶';requestAnimationFrame(loop);
 }).catch(()=>{$('msg').textContent='그림을 불러오지 못했어요. 새로고침해 주세요.'});
 </script></html>
