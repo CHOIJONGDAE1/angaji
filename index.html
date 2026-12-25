@@ -68,6 +68,32 @@ nav span{display:block;font-size:27px;margin-bottom:4px}
 #tip{text-align:center;font-size:13px;margin:19px 0 3px;color:#786281}
 a{color:inherit}dialog{border:0;border-radius:22px;background:#fffaf2;color:inherit}dialog::backdrop{background:#321f4e88}input{background:white;padding:12px;width:100%;margin:12px 0;border:1px solid #dfd2e6}dialog button{padding:10px 20px;background:#eddefa}
 @media(max-width:490px){main{border-radius:0}body{background:#fffaf2}header,footer{padding:15px}}
+#arcade{width:100%;margin-top:14px;background:#57417d;color:white;padding:12px;box-shadow:0 3px #392656}
+#games{width:min(92%,400px);padding:20px}
+#games h2{font-size:19px;margin:0}
+#games button,#games a{display:block;padding:13px;text-decoration:none;border-radius:16px;text-align:left}
+#games .choice{width:100%;margin-top:10px;background:var(--bg);display:grid;grid-template-columns:46px 1fr;align-items:center}
+.choice span{grid-row:span 2;font-size:29px}.choice small{color:#625371;margin-top:3px}
+#games #closeGames{padding:8px 13px}
+#scene.mini{touch-action:none;user-select:none}
+.mini #pet{pointer-events:none;opacity:1;transition:none;width:26%;left:37%;bottom:3%}
+.mini #speech{z-index:3;pointer-events:none}
+#drop{position:absolute;translate:-50% -50%;font-size:clamp(25px,8vw,38px);filter:drop-shadow(0 3px 3px #60383955);pointer-events:none}
+#boxes{position:absolute;inset:0}
+#boxes button{position:absolute;bottom:7%;width:28%;height:29%;font-size:clamp(52px,17vw,84px);opacity:1;line-height:1;transition:left var(--swap) ease-in-out,translate .3s}
+#boxes button:not(:disabled){animation:bob .55s infinite alternate}
+#boxes button:disabled{cursor:default}
+#boxes button.open{translate:0 45%;animation:none}
+#boxes button.wrong{filter:grayscale(1)}
+#boxes button.over{z-index:1;translate:0 -65%}
+.hiding #pet{bottom:15%}
+#miniControls{display:flex;gap:10px}
+#miniControls button{background:#ede3ff;flex:1;padding:12px}
+[hidden]{display:none!important}
+#miniControls #quit{background:#ffdfd7}
+#miniStatus{text-align:center;margin-bottom:9px}
+#summary{text-align:center;width:min(88%,345px)}
+#summary h2{margin:6px 0}#summary p{line-height:1.7}#summary button{padding:12px}
 </style>
 <main>
 <header><div><small>광안리 멍멍일기 · <span id="day"></span></small><button id="rename"><strong id="nickname"></strong> <span>✎</span></button></div><div id="level"></div></header>
@@ -75,19 +101,36 @@ a{color:inherit}dialog{border:0;border-radius:22px;background:#fffaf2;color:inhe
 <div id="speech" role="status"></div>
 <button id="pet" aria-label="강아지 쓰다듬기"><span id="pup"><span id="face"></span></span></button>
 <div id="item"></div><span id="target" hidden></span><button id="ball" aria-label="공을 드래그해서 던지기, 키보드는 Enter" hidden>🎾</button>
+<span id="drop" hidden>🍖</span>
+<div id="boxes" hidden><button>📦</button><button>📦</button><button>📦</button></div>
 </section>
 <footer>
 <div class="row" id="stats"></div>
-<nav>
+<nav id="care">
 <button id="feed" style="--bg:#ffdfb8"><span>🍖</span>밥 주기</button>
 <button id="pat" style="--bg:#ffd9df"><span>💗</span>쓰담쓰담</button>
 <button id="play" style="--bg:#d4edd7"><span>🎾</span>공놀이</button>
 <button id="rest" style="--bg:#e1dbff"><span>🌙</span>낮잠</button>
 </nav>
+<button id="arcade">🎮 미니게임 · 4가지 놀이</button>
+<div id="miniStatus" hidden></div>
+<div id="miniControls" hidden>
+<button id="left" aria-label="왼쪽으로 이동">◀</button>
+<button id="right" aria-label="오른쪽으로 이동">▶</button>
+<button id="quit">그만하기</button>
+</div>
 <div id="tip"></div>
 <center><small id="saveInfo">이 브라우저에 자동 저장 · <a href="index.html" download="index.html">게임 저장하기</a></small></center>
 </footer>
 </main>
+<dialog id="games" aria-label="미니게임">
+<div class="row"><h2>🎮 오늘은 뭐 하고 놀까?</h2><button id="closeGames">닫기</button></div>
+<button class="choice" id="snacks" style="--bg:#ffe4bc"><span>🍖</span>간식 받기<small id="snackBest"></small></button>
+<button class="choice" id="seek" style="--bg:#ffdfe9"><span>📦</span>꼭꼭 숨어라<small id="seekBest"></small></button>
+<button class="choice" id="fetchChoice" style="--bg:#dbf1da"><span>🎾</span>공 물어오기<small>공을 끌었다가 놓아 줘요</small></button>
+<a class="choice" href="./race.html" style="--bg:#e2e0ff"><span>🏁</span>광안리 해변컵<small>모래성을 넘는 100m 경주</small></a>
+</dialog>
+<dialog id="summary"><h2 id="score"></h2><p id="prize"></p><div class="row"><button id="again">한 판 더</button><button id="home">키우기로</button></div></dialog>
 <dialog id="modal"><form id="form"><label>어떤 이름으로 부를까요?<br><input id="newName" maxlength="8" required pattern=".*\S.*" autocomplete="off"></label><div class="row"><button type="button" id="cancel">취소</button><button>이름 변경</button></div></form></dialog>
 <script>
 const $=id=>document.getElementById(id);
@@ -122,7 +165,7 @@ for(const [id,title,color] of stats){
   $('stats').append(el);
 }
 const say=text=>$('speech').textContent=text;
-let game=null,actionTimer;
+let game=null,mini=null,actionTimer;
 function render(){
   $('nickname').textContent=state.name;
   $('day').textContent=Math.floor((Date.now()-state.start)/86400000)+1+'일째';
@@ -131,8 +174,11 @@ function render(){
     $(id).value=state[id];$(id+'Val').textContent=state[id];
   }
   $('scene').classList.toggle('sleep',!!state.nap);
-  for(const id of ['feed','pat','play','rest','pet','rename'])$(id).disabled=!!(game||state.nap);
-  $('play').disabled=!!state.nap||!!game?.busy;
+  for(const id of ['feed','pat','play','rest','pet','rename','arcade'])$(id).disabled=!!(game||mini||state.nap);
+  $('play').disabled=!!(mini||state.nap||game?.busy);
+  $('care').hidden=$('arcade').hidden=!!mini;
+  $('miniControls').hidden=$('miniStatus').hidden=!mini;
+  $('tip').hidden=!!mini;
   $('play').innerHTML=game?'<span>🏁</span>끝내기':'<span>🎾</span>공놀이';
   $('tip').textContent=game?`가져온 공 ${game.count}/5 · 공을 끌어 원하는 곳에 놓아요`:state.nap?'잠든 동안 체력이 회복돼요':state.food<15?'배가 고파요. 밥을 주세요!':state.power<15?'잠깐 낮잠을 재워 주세요.':`다음 레벨까지 하트 ${50-state.xp%50}개 · 공놀이 최고 ${state.best}/5`;
 }
@@ -296,6 +342,139 @@ function throwBall(x,y,fromX=50,fromY=89){
     if(game.count===5)finish();
   }
   requestAnimationFrame(run);
+}
+const boxes=[...$('boxes').children];
+const lanes=[18,50,82];
+$('arcade').onclick=()=>{
+  $('snackBest').textContent=`좌우로 움직여 냠냠 · 최고 ${state.snacks||0}/10`;
+  $('seekBest').textContent=`상자를 눈으로 따라가요 · 최고 ${state.seek||0}/5`;
+  $('games').showModal();
+};
+$('closeGames').onclick=()=>$('games').close();
+$('fetchChoice').onclick=()=>{$('games').close();$('play').click()};
+$('home').onclick=()=>$('summary').close();
+for(const kind of ['snacks','seek'])$(kind).onclick=()=>startMini(kind);
+function startMini(kind){
+  $('games').close();$('summary').close();
+  if(game||mini||state.nap)return;
+  relax();clearTimeout(actionTimer);pet.classList.remove('jump');$('item').textContent='';
+  const hiding=kind==='seek';
+  mini={kind,total:hiding?5:10,count:0,points:0,x:50};
+  scene.classList.add('mini');scene.classList.toggle('hiding',hiding);
+  $('left').hidden=$('right').hidden=hiding;
+  $('drop').hidden=hiding;$('boxes').hidden=!hiding;
+  render();
+  if(hiding)hideRound();else snackRound();
+}
+function endMini(done){
+  const {kind,points,total,timer,frame}=mini;
+  clearTimeout(timer);cancelAnimationFrame(frame);
+  mini=null;scene.classList.remove('mini','hiding');
+  $('drop').hidden=$('boxes').hidden=true;
+  pet.hidden=false;pet.removeAttribute('style');pet.classList.remove('happy');
+  if(!done){say('다음에 또 놀자!');render();return}
+  const xp=points*(kind==='seek'?3:2);
+  const high=points>(state[kind]||0);
+  if(high)state[kind]=points;
+  const mood=Math.min(100-state.mood,points*2);
+  const food=kind==='snacks'?Math.min(100-state.food,points*2):0;
+  gain(food,mood,0,xp,points?'같이 놀아서 신나!':'다시 도전해 보자!');
+  $('score').textContent=`${high?'🏆 신기록!':points?'🐶 잘했어!':'🐾 아쉬워!'} ${points}/${total}`;
+  $('prize').textContent=`하트 +${xp} · 행복 +${mood}`+(kind==='snacks'?` · 포만감 +${food}`:'');
+  $('again').onclick=()=>startMini(kind);
+  $('summary').showModal();
+}
+$('quit').onclick=()=>endMini(false);
+function roundStatus(){
+  $('miniStatus').textContent=`${mini.count+1} / ${mini.total} 라운드　⭐ ${mini.points}점`;
+}
+function movePup(x){
+  if(mini?.kind!=='snacks')return;
+  mini.x=Math.max(13,Math.min(87,x));pet.style.left=mini.x-13+'%';
+}
+function follow(e){
+  if(mini?.kind!=='snacks'||!e.isPrimary)return;
+  const bounds=scene.getBoundingClientRect();
+  movePup((e.clientX-bounds.left)*100/bounds.width);
+}
+scene.onpointerdown=e=>{
+  if(mini?.kind!=='snacks')return;
+  scene.setPointerCapture(e.pointerId);follow(e);
+};
+scene.onpointermove=e=>{if(scene.hasPointerCapture(e.pointerId))follow(e)};
+$('left').onclick=()=>movePup(mini.x-16);
+$('right').onclick=()=>movePup(mini.x+16);
+document.addEventListener('keydown',e=>{
+  if(mini?.kind==='snacks'&&['ArrowLeft','ArrowRight'].includes(e.key)){
+    e.preventDefault();movePup(mini.x+(e.key==='ArrowLeft'?-10:10));
+  }
+});
+function snackRound(){
+  roundStatus();pet.classList.remove('happy');
+  say('좌우로 움직여 간식을 받아 줘!');
+  const x=13+Math.random()*74;
+  const duration=2050-110*mini.count;
+  const drop=$('drop');drop.hidden=false;place(drop,x,18);
+  let elapsed=0,last=performance.now();
+  function fall(now){
+    elapsed+=Math.min(60,now-last);last=now;
+    const progress=Math.min(elapsed/duration,1);
+    place(drop,x,18+63*progress);
+    drop.style.rotate=progress*300+'deg';
+    if(progress<1){mini.frame=requestAnimationFrame(fall);return}
+    const hit=Math.abs(x-mini.x)<=13;
+    if(hit){mini.points++;pet.classList.add('happy')}
+    drop.hidden=true;say(hit?'냠냠! 맛있다 ♡':'앗, 놓쳤다!');
+    mini.timer=setTimeout(()=>++mini.count===mini.total?endMini(true):snackRound(),480);
+  }
+  mini.frame=requestAnimationFrame(fall);
+}
+function hideRound(){
+  roundStatus();say('내가 숨은 상자를 기억해 줘!');
+  const hidden=Math.floor(Math.random()*3);
+  const order=[0,1,2];
+  pet.hidden=false;pet.style.left=lanes[hidden]-13+'%';
+  $('boxes').style.setProperty('--swap','0ms');
+  boxes.forEach((box,i)=>{
+    box.disabled=true;box.className=i===hidden?'open':'';
+    box.style.left=lanes[i]-14+'%';
+  });
+  let moves=2+mini.count;
+  const duration=670-65*mini.count;
+  function shuffle(){
+    if(!moves){
+      say('어느 상자에 있을까?');
+      boxes.forEach((box,i)=>{
+        box.disabled=false;
+        box.setAttribute('aria-label',['왼쪽 상자','가운데 상자','오른쪽 상자'][order[i]]);
+        box.onclick=()=>{
+          boxes.forEach(b=>b.disabled=true);
+          const hit=i===hidden;
+          if(hit)mini.points++;else box.classList.add('wrong');
+          boxes[hidden].classList.add('open');
+          pet.style.left=lanes[order[hidden]]-13+'%';pet.hidden=false;
+          say(hit?'찾았다! 멍멍 ♡':'여기 있었지롱!');
+          mini.timer=setTimeout(()=>++mini.count===mini.total?endMini(true):hideRound(),1050);
+        };
+      });
+      return;
+    }
+    const a=moves===2?hidden:Math.floor(Math.random()*3);
+    const b=(a+1+Math.floor(Math.random()*2))%3;
+    [order[a],order[b]]=[order[b],order[a]];
+    boxes[a].classList.add('over');
+    for(const i of [a,b])boxes[i].style.left=lanes[order[i]]-14+'%';
+    moves--;
+    mini.timer=setTimeout(()=>{
+      boxes[a].classList.remove('over');
+      mini.timer=setTimeout(shuffle,320);
+    },duration);
+  }
+  mini.timer=setTimeout(()=>{
+    boxes[hidden].classList.remove('open');pet.hidden=true;
+    $('boxes').style.setProperty('--swap',duration+'ms');
+    mini.timer=setTimeout(shuffle,420);
+  },1200);
 }
 function tick(){
   const now=Date.now(),steps=Math.floor((now-state.time)/1800000);
