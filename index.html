@@ -743,13 +743,16 @@ const pad=[...$('pad').children],held=new Map();
 const cap=(x,a,b)=>Math.max(a,Math.min(b,x));
 function clearKeys(){
   held.clear();pad.forEach(b=>b.classList.remove('held'));
-  if(mini?.kind==='soccer')mini.tapUntil=0;
+  if(mini?.kind==='soccer'){
+    mini.tapDirection=0;
+    mini.tapRemaining=0;
+  }
 }
 function control(id,key,down){
   if(mini?.kind!=='soccer')return;
   if(down&&mini.mode==='live'){
     held.set(id,key);
-    if(key!==2){mini.tapDirection=key===1?1:-1;mini.tapUntil=mini.seconds-.13}
+    if(key!==2){mini.tapDirection=key===1?1:-1;mini.tapRemaining=.13}
     if(key===2&&mini.me.y>=turf-1)mini.me.vy=-870;
   }else held.delete(id);
   pad.forEach((b,i)=>b.classList.toggle('held',[...held.values()].includes(i)));
@@ -858,7 +861,8 @@ function matchStep(dt){
   if(mini.seconds<=0)return true;
   const {me,cpu,ball:b}=mini;
   const keys=[...held.values()];
-  const dir=mini.seconds>mini.tapUntil?mini.tapDirection:Number(keys.includes(1))-Number(keys.includes(0));
+  const dir=mini.tapRemaining>0?mini.tapDirection:Number(keys.includes(1))-Number(keys.includes(0));
+  mini.tapRemaining=Math.max(0,mini.tapRemaining-dt);
   runDog(me,dir,455,dt);
   mini.think-=dt;
   if(mini.think<=0){
