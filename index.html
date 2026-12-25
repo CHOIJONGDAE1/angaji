@@ -45,20 +45,24 @@ small{font-size:12px;color:#806d8b}button,input{font:inherit;color:inherit;borde
 .heart{position:absolute;pointer-events:none;font-size:23px;color:#ff5081;text-shadow:0 1px 3px white;animation:float .85s ease-out forwards}
 @keyframes float{from{transform:translate(-50%,-50%) scale(.6)}to{transform:translate(-50%,-85px) rotate(20deg);opacity:0}}
 #item{position:absolute;bottom:4%;left:50%;translate:-50%;font-size:48px;pointer-events:none}
-#ball,#target{position:absolute;translate:-50% -50%;border-radius:50%;pointer-events:none}
-#ball{left:50%;top:89%;width:58px;height:58px;font-size:39px;background:#fff9;box-shadow:0 4px 15px #46245b45;touch-action:none;user-select:none;-webkit-touch-callout:none;pointer-events:auto;cursor:grab}
-#ball:active{cursor:grabbing}
-#ball:disabled{background:none;opacity:1;box-shadow:none;pointer-events:none}
-#target{width:13%;height:5%;border:2px dashed white;background:#fff5}
-.fetch #pet{transition:none;transform-origin:50% 100%;opacity:1;pointer-events:none;bottom:10%;scale:.65}
-.fetch #face{animation:none}
-.running #pup{animation:stride .27s infinite}
-.running .ear{animation:fly .27s infinite}
-.running .foot{animation:step .27s infinite alternate}
-.running .foot:nth-child(even){animation-direction:alternate-reverse}
-@keyframes stride{50%{translate:0 -9%}}
-@keyframes step{from{rotate:-14deg;translate:0 -10%}to{rotate:13deg;translate:0 4%}}
-#mouthBall{position:absolute;left:50%;top:58%;translate:-50% -50%;font-size:min(10vw,49px)}
+.concert #speech{display:none}
+#scene.concert:before{opacity:1;background:linear-gradient(#170e42b0,#4b197641 32%,#1e104e 62%,#160e35)}
+#scene.concert #pet{bottom:57%;width:30%;left:35%;filter:drop-shadow(0 0 9px #ffc28c99);z-index:1}
+#stage{position:absolute;inset:0;color:white;overflow:hidden}
+#stage canvas{position:absolute;width:100%;height:100%;inset:0}
+#board{position:absolute;inset:5% 5% auto;display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;text-shadow:0 2px 4px #241247}
+#board b{display:block;font-size:clamp(19px,6vw,29px);line-height:1.1}
+#board small{color:#f7dbff;font-size:10px;letter-spacing:1.5px}
+#judge{position:absolute;top:42%;width:100%;text-align:center;font-size:clamp(15px,4vw,21px);font-weight:1000;text-shadow:0 2px 5px #281445}
+#keys{position:absolute;inset:52% 5% 0;display:flex}
+#keys button{flex:1;touch-action:none;color:white;display:flex;align-items:end;justify-content:center;padding-bottom:2%;font-size:13px;-webkit-tap-highlight-color:transparent}
+#intro{position:absolute;inset:44% 0 0;text-align:center;background:linear-gradient(transparent,#1e1346 18%);z-index:2}
+#intro h2{margin:8% 0 4px;font-size:21px}
+#intro p{font-size:13px;color:#f4defe;margin:0 0 12px}
+#go{padding:10px 28px;background:linear-gradient(100deg,#ffdca1,#ff9bcb);color:#392046;box-shadow:0 3px 0 #ad5b98}
+#meter{position:absolute;top:0;left:0;height:4px;background:#ffdf91;box-shadow:0 0 10px #fff}
+#games #concert{color:white;background:linear-gradient(110deg,#302260,#784798)}
+#games #concert small{color:#f5ddff}
 @keyframes bob{to{translate:0 -7px}}
 .row>div,nav button{flex:1}.row{font-size:13px}.row b{float:right}
 meter{width:100%;display:block;margin:7px 0 17px;height:10px;border:0;background:#ece5de;border-radius:10px;overflow:hidden}
@@ -100,7 +104,15 @@ a{color:inherit}dialog{border:0;border-radius:22px;background:#fffaf2;color:inhe
 <section id="scene">
 <div id="speech" role="status"></div>
 <button id="pet" aria-label="강아지 쓰다듬기"><span id="pup"><span id="face"></span></span></button>
-<div id="item"></div><span id="target" hidden></span><button id="ball" aria-label="공을 드래그해서 던지기, 키보드는 Enter" hidden>🎾</button>
+<div id="item"></div>
+<div id="stage" hidden>
+<canvas id="lights" width="800" height="700"></canvas>
+<div id="meter"></div>
+<div id="board"><div><small>SCORE</small><b id="points"></b></div><div style="text-align:right"><small>COMBO</small><b id="combo"></b></div></div>
+<div id="judge"></div>
+<div id="keys"><button aria-label="왼쪽 별">D</button><button aria-label="가운데 별">F</button><button aria-label="오른쪽 별">J</button></div>
+<div id="intro"><h2>✦ 별빛 콘서트 ✦</h2><p id="guide"></p><button id="go">공연 시작 ▶</button></div>
+</div>
 <span id="drop" hidden>🍖</span>
 <div id="boxes" hidden><button>📦</button><button>📦</button><button>📦</button></div>
 </section>
@@ -109,7 +121,7 @@ a{color:inherit}dialog{border:0;border-radius:22px;background:#fffaf2;color:inhe
 <nav id="care">
 <button id="feed" style="--bg:#ffdfb8"><span>🍖</span>밥 주기</button>
 <button id="pat" style="--bg:#ffd9df"><span>💗</span>쓰담쓰담</button>
-<button id="play" style="--bg:#d4edd7"><span>🎾</span>공놀이</button>
+<button id="play" style="--bg:#d4edd7"><span>🎵</span>콘서트</button>
 <button id="rest" style="--bg:#e1dbff"><span>🌙</span>낮잠</button>
 </nav>
 <button id="arcade">🎮 미니게임 · 4가지 놀이</button>
@@ -117,6 +129,8 @@ a{color:inherit}dialog{border:0;border-radius:22px;background:#fffaf2;color:inhe
 <div id="miniControls" hidden>
 <button id="left" aria-label="왼쪽으로 이동">◀</button>
 <button id="right" aria-label="오른쪽으로 이동">▶</button>
+<button id="sound" hidden>소리 켜짐</button>
+<button id="pause" hidden>일시정지</button>
 <button id="quit">그만하기</button>
 </div>
 <div id="tip"></div>
@@ -127,7 +141,7 @@ a{color:inherit}dialog{border:0;border-radius:22px;background:#fffaf2;color:inhe
 <div class="row"><h2>🎮 오늘은 뭐 하고 놀까?</h2><button id="closeGames">닫기</button></div>
 <button class="choice" id="snacks" style="--bg:#ffe4bc"><span>🍖</span>간식 받기<small id="snackBest"></small></button>
 <button class="choice" id="seek" style="--bg:#ffdfe9"><span>📦</span>꼭꼭 숨어라<small id="seekBest"></small></button>
-<button class="choice" id="fetchChoice" style="--bg:#dbf1da"><span>🎾</span>공 물어오기<small>공을 끌었다가 놓아 줘요</small></button>
+<button class="choice" id="concert"><span>🎵</span>별빛 콘서트<small id="musicBest"></small></button>
 <a class="choice" href="./race.html" style="--bg:#e2e0ff"><span>🏁</span>광안리 해변컵<small>모래성을 넘는 100m 경주</small></a>
 </dialog>
 <dialog id="summary"><h2 id="score"></h2><p id="prize"></p><div class="row"><button id="again">한 판 더</button><button id="home">키우기로</button></div></dialog>
@@ -150,9 +164,9 @@ for(const s of [-1,1]){
 part('head',50,9,66,true);
 for(const s of [-1,1])part('eye',50+s*19,33,7,true);
 part('snout',50,37,49,true);part('nose',50,44,15,true);
-$('face').insertAdjacentHTML('beforeend','<i class="cheek" style="left:26.5%"></i><i class="cheek" style="right:26.5%"></i><i class="smile"></i><span id="mouthBall" hidden>🎾</span>');
+$('face').insertAdjacentHTML('beforeend','<i class="cheek" style="left:26.5%"></i><i class="cheek" style="right:26.5%"></i><i class="smile"></i>');
 const key='gwangan-pup-v1',now=Date.now();
-let state={name:'앙아지',food:62,mood:68,power:78,xp:0,start:now,time:now,nap:0,best:0};
+let state={name:'앙아지',food:62,mood:68,power:78,xp:0,start:now,time:now,nap:0,concert:0};
 function warning(){$('saveInfo').textContent='저장할 수 없어요. 브라우저 저장 설정을 확인해 주세요.'}
 try{const saved=localStorage.getItem(key);if(saved)Object.assign(state,JSON.parse(saved))}catch{warning()}
 if(!state.nameUpdated && state.name==='몽실이')state.name='앙아지';
@@ -165,7 +179,7 @@ for(const [id,title,color] of stats){
   $('stats').append(el);
 }
 const say=text=>$('speech').textContent=text;
-let game=null,mini=null,actionTimer;
+let mini=null,actionTimer;
 function render(){
   $('nickname').textContent=state.name;
   $('day').textContent=Math.floor((Date.now()-state.start)/86400000)+1+'일째';
@@ -174,13 +188,11 @@ function render(){
     $(id).value=state[id];$(id+'Val').textContent=state[id];
   }
   $('scene').classList.toggle('sleep',!!state.nap);
-  for(const id of ['feed','pat','play','rest','pet','rename','arcade'])$(id).disabled=!!(game||mini||state.nap);
-  $('play').disabled=!!(mini||state.nap||game?.busy);
+  for(const id of ['feed','pat','play','rest','pet','rename','arcade'])$(id).disabled=!!(mini||state.nap);
   $('care').hidden=$('arcade').hidden=!!mini;
   $('miniControls').hidden=$('miniStatus').hidden=!mini;
   $('tip').hidden=!!mini;
-  $('play').innerHTML=game?'<span>🏁</span>끝내기':'<span>🎾</span>공놀이';
-  $('tip').textContent=game?`가져온 공 ${game.count}/5 · 공을 끌어 원하는 곳에 놓아요`:state.nap?'잠든 동안 체력이 회복돼요':state.food<15?'배가 고파요. 밥을 주세요!':state.power<15?'잠깐 낮잠을 재워 주세요.':`다음 레벨까지 하트 ${50-state.xp%50}개 · 공놀이 최고 ${state.best}/5`;
+  $('tip').textContent=state.nap?'잠든 동안 체력이 회복돼요':state.food<15?'배가 고파요. 밥을 주세요!':state.power<15?'잠깐 낮잠을 재워 주세요.':`다음 레벨까지 하트 ${50-state.xp%50}개 · 콘서트 최고 ${state.concert}점`;
 }
 function gain(food,mood,power,xp,text){
   const old=state.xp;
@@ -258,129 +270,231 @@ $('rest').onclick=()=>{
   if(state.power===100)return say('하나도 안 졸려! 놀자!');
   relax();state.nap=Date.now()+5000;render();save();tick();
 };
-const ball=$('ball'),target=$('target'),scene=$('scene');
+const scene=$('scene');
 function place(el,x,y){
   el.style.left=x+'%';el.style.top=y+'%';
 }
-function ready(){
-  game.busy=false;game.drag=null;
-  ball.hidden=false;ball.disabled=false;ball.removeAttribute('style');
-  target.hidden=true;$('mouthBall').hidden=true;
-  pet.removeAttribute('style');pet.classList.remove('running');
-  say(game.count?'또 던져 줘! 🎾':'공을 끌었다가 놓아 줘!');
-  render();
+const beat=.56,colors=['#ff97c6','#ffe895','#70faff'];
+const melody=[64,67,72,67,62,67,71,67,64,69,72,76,72,69,65,67,
+              72,76,79,76,71,74,79,74,69,72,76,72,65,67,71,72];
+const pattern='01210121012121010121210101210122';
+const ctx=$('lights').getContext('2d');
+let audio;
+function tone(at,pitch,length,volume,wave='sine'){
+  if(!mini.bus)return;
+  const osc=audio.createOscillator(),env=audio.createGain();
+  osc.type=wave;osc.frequency.value=440*2**((pitch-69)/12);
+  env.gain.setValueAtTime(0,at);
+  env.gain.linearRampToValueAtTime(volume,at+.012);
+  env.gain.exponentialRampToValueAtTime(.0001,at+length);
+  osc.connect(env).connect(mini.bus);osc.start(at);osc.stop(at+length);
 }
-$('play').onclick=()=>{
-  if(game)return finish();
-  if(state.food<15)return say('먼저 밥을 먹고 싶어!');
-  if(state.power<15)return say('졸려요. 낮잠부터 잘래!');
-  relax();clearTimeout(actionTimer);pet.classList.remove('jump');$('item').textContent='';
-  game={count:0};scene.classList.add('fetch');ready();
-};
-function finish(){
-  const n=game.count;game=null;ball.hidden=true;target.hidden=true;
-  scene.classList.remove('fetch');pet.removeAttribute('style');
-  state.best=Math.max(state.best,n);
-  gain(-Math.ceil(n*2.4),n*5,-3*n,n*3,n===5?'다 가져왔다! 최고야!':'다음에 또 놀자!');
+function musicTime(){return mini.bus?audio.currentTime:performance.now()/1000}
+function soundLabel(){
+  $('sound').textContent=mini.silent?'무음 모드':state.muted?'소리 끔':'소리 켜짐';
 }
-function aim(e){
-  if(game?.drag?.id!==e.pointerId)return;
-  const box=scene.getBoundingClientRect();
-  const x=Math.max(8,Math.min(92,100*(e.clientX-box.left)/box.width));
-  const y=Math.max(8,Math.min(92,100*(e.clientY-box.top)/box.height));
-  const drag=game.drag;
-  drag.fromX=x;drag.fromY=y;
-  drag.x=Math.max(16,Math.min(84,50+(x-50)*1.45));
-  drag.y=66+Math.min(1,y/85)*20;
-  place(ball,x,y);place(target,drag.x,drag.y);
-  target.hidden=false;
+function prepareShow(){
+  Object.assign(mini,{phase:'intro',combo:0,maxCombo:0,perfect:0,hits:0,index:0,flash:-5,lane:1});
+  scene.classList.add('concert');
+  $('stage').hidden=$('intro').hidden=$('sound').hidden=false;
+  $('keys').hidden=$('pause').hidden=true;
+  $('guide').textContent='별이 동그라미에 닿을 때 그 줄을 톡!';
+  $('miniStatus').textContent='광안리의 밤 · 32개 별 · 20초';
+  $('go').textContent='공연 시작 ▶';$('go').disabled=false;
+  $('judge').textContent='';$('meter').style.width='0%';
+  $('points').textContent='0000';$('combo').textContent='0';
+  soundLabel();drawShow(-4*beat);
 }
-ball.onpointerdown=e=>{
-  if(!game||game.busy||!e.isPrimary||e.button!==0)return;
-  ball.setPointerCapture(e.pointerId);
-  game.drag={id:e.pointerId,startX:e.clientX,startY:e.clientY};
-  aim(e);
+$('sound').onclick=()=>{
+  state.muted=!state.muted;save();soundLabel();
+  if(mini.bus&&mini.phase==='live')mini.bus.gain.value=state.muted?0:1;
 };
-ball.onpointermove=aim;
-ball.onpointercancel=ball.onlostpointercapture=e=>{
-  if(game?.drag?.id===e.pointerId)ready();
-};
-ball.onpointerup=e=>{
-  if(game?.drag?.id!==e.pointerId)return;
-  aim(e);
-  const {x,y,startX,startY,fromX,fromY}=game.drag;
-  if(Math.hypot(e.clientX-startX,e.clientY-startY)<10)return ready();
-  throwBall(x,y,fromX,fromY);
-};
-ball.onclick=e=>{
-  if(e.detail===0&&game&&!game.busy)throwBall(game.count%2?22:78,73);
-};
-function throwBall(x,y,fromX=50,fromY=89){
-  game.drag=null;game.busy=true;ball.disabled=true;
-  target.hidden=true;render();say('멍! 내가 잡을게!');
-  const start=performance.now(),size=.42+(y-66)*.007;
-  function run(t){
-    const elapsed=t-start;
-    const flight=Math.min(1,elapsed/950);
-    const back=Math.min(1,Math.max(0,(elapsed-1150)/1050));
-    const progress=Math.min(1,Math.max(0,(elapsed-130)/820))-back;
-    const scale=.65+(size-.65)*progress;
-    const leap=elapsed>690&&elapsed<1210?10*Math.sin(Math.PI*(elapsed-690)/520):0;
-    pet.style.left=(20.5+(x-50)*progress)+'%';
-    pet.style.bottom=(10+(90-y)*progress+leap)+'%';
-    pet.style.scale=scale;
-    pet.classList.toggle('running',(elapsed>130&&elapsed<690)||back>0);
-    pet.style.rotate=(back>0?-1:1)*(x-50)*.22+'deg';
-    if(flight<1){
-      place(ball,fromX+(x-fromX)*flight,fromY+(y-10-28*size-fromY)*flight-Math.min(28,fromY*.48)*Math.sin(Math.PI*flight));
-      ball.style.transform=`rotate(${flight*540}deg) scale(${1-(1-size)*flight})`;
-    }else if(!ball.hidden){
-      ball.hidden=true;$('mouthBall').hidden=false;say('잡았다! 가져갈게 ♡');
-    }
-    if(back<1)return requestAnimationFrame(run);
-    game.count++;ready();
-    if(game.count===5)finish();
+function connectShow(){
+  mini.bus=audio.createGain();mini.bus.connect(audio.destination);
+  mini.bus.gain.value=state.muted?0:1;
+}
+$('go').onclick=async()=>{
+  const show=mini;
+  $('go').disabled=true;
+  try{
+    audio??=new AudioContext();
+    await audio.resume();
+    if(show!==mini)return;
+    if(audio.state!=='running')throw Error('Audio suspended');
+    connectShow();
+  }catch(error){
+    if(show!==mini)return;
+    console.warn('Concert audio unavailable',error);
+    show.silent=true;soundLabel();$('sound').disabled=true;
   }
-  requestAnimationFrame(run);
+  show.start=musicTime()+beat*4;
+  show.phase='live';show.nextBeat=-4;
+  $('intro').hidden=true;$('keys').hidden=$('pause').hidden=false;
+  $('pause').textContent='일시정지';
+  $('miniStatus').textContent='별이 원에 닿으면 터치 · D / F / J';
+  concertFrame();
+};
+function scheduleMusic(t){
+  while(mini.nextBeat<melody.length&&mini.nextBeat*beat<t+.15){
+    const i=mini.nextBeat++,at=mini.start+i*beat;
+    if(i<0){tone(at,79,.09,.08);continue}
+    const root=[48,43,45,41][Math.floor(i/4)%4];
+    tone(at,melody[i],.51,.14,'triangle');
+    tone(at,root+(i%2?12:0),.42,.105);
+    tone(at+beat/2,root+19,.25,.055);
+    tone(at,i%2?72:36,.095,.085);
+  }
 }
+function drawShow(t){
+  const c=ctx;
+  c.clearRect(0,0,800,700);
+  for(let i=0;i<48;i++){
+    c.fillStyle=`rgba(255,240,202,${.5+.45*Math.sin(t*4+i)})`;
+    c.fillRect(i*113%800,i*47%295,2+i%4,2+i%4);
+  }
+  for(let i=0;i<3;i++){
+    const x=160+240*i,hue=colors[i];
+    const beam=c.createLinearGradient(0,340,0,680);
+    beam.addColorStop(0,hue+'00');beam.addColorStop(1,hue+'38');
+    c.fillStyle=beam;c.beginPath();
+    c.moveTo(400+(x-500)*.6,340);c.lineTo(400+(x-300)*.6,340);
+    c.lineTo(x+110,680);c.lineTo(x-110,680);c.fill();
+    c.lineWidth=5;c.strokeStyle=hue;c.shadowColor=hue;c.shadowBlur=16;
+    c.beginPath();c.arc(x,585,51+3*Math.cos(t*2*Math.PI/beat),0,Math.PI*2);c.stroke();
+    const age=t-mini.flash;
+    if(i===mini.lane&&age>=0&&age<.4){
+      c.globalAlpha=1-age/.4;c.fillStyle=hue;c.fill();
+      for(let j=0;j<12;j++){
+        const r=56+age*220;
+        c.fillRect(x+r*Math.cos(j*.524),585+r*Math.sin(j*.524),9,9);
+      }
+      c.globalAlpha=1;
+    }
+    c.shadowBlur=0;
+  }
+  for(let i=mini.index;i<melody.length;i++){
+    const f=1+(t-i*beat)/(beat*2.6);
+    if(f<0)break;
+    const lane=Number(pattern[i]),x=400+(lane-1)*240*(.6+.4*f);
+    c.save();c.translate(x,354+231*f);c.scale(.55+.45*f,.55+.45*f);
+    c.fillStyle=c.shadowColor=colors[lane];c.shadowBlur=20;
+    c.strokeStyle='white';c.lineWidth=3;c.beginPath();
+    for(let j=0;j<10;j++){
+      const a=j*Math.PI/5,r=j%2?19:40;
+      c.lineTo(Math.sin(a)*r,-Math.cos(a)*r);
+    }
+    c.closePath();c.fill();c.stroke();c.restore();
+  }
+  const bounce=Math.max(0,1-Math.abs(t-mini.flash-.14)/.14);
+  pet.style.translate=`${(mini.lane-1)*bounce*18}% ${-bounce*20}%`;
+  pet.style.rotate=`${Math.sin(t*Math.PI/beat)*8}deg`;
+  pet.classList.toggle('happy',bounce>0);
+}
+function concertFrame(){
+  const t=musicTime()-mini.start;
+  scheduleMusic(t);
+  if(t<0&&mini.index===0)$('judge').textContent=Math.ceil(-t/beat);
+  else if(mini.index===0)$('judge').textContent='시작!';
+  while(mini.index<melody.length&&t-mini.index*beat>.21){
+    mini.index++;mini.combo=0;$('combo').textContent=0;
+    $('judge').textContent='아쉬워!';$('judge').style.color='#f5d7ff';
+  }
+  $('meter').style.width=Math.min(100,100*(t/beat+4)/36)+'%';
+  drawShow(t);
+  if(t>=melody.length*beat)return endMini(true);
+  mini.frame=requestAnimationFrame(concertFrame);
+}
+function hit(lane){
+  if(mini?.phase!=='live'||mini.index>=melody.length)return;
+  const t=musicTime()-mini.start,offset=Math.abs(t-mini.index*beat);
+  if(offset>.21||Number(pattern[mini.index])!==lane)return;
+  const perfect=offset<=.105;
+  mini.index++;mini.hits++;mini.combo++;
+  mini.maxCombo=Math.max(mini.maxCombo,mini.combo);
+  if(perfect)mini.perfect++;
+  mini.points+=perfect?100:60;
+  mini.flash=t;mini.lane=lane;
+  tone(musicTime(),melody[mini.index-1]+12,.21,.06);
+  $('points').textContent=String(mini.points).padStart(4,'0');
+  $('combo').textContent=mini.combo;
+  $('judge').textContent=perfect?'✦ PERFECT ✦':'GOOD!';
+  $('judge').style.color=colors[lane];
+}
+[...$('keys').children].forEach((key,i)=>{
+  key.onpointerdown=e=>{if(e.button===0)hit(i)};
+  key.onclick=e=>{if(e.detail===0)hit(i)};
+});
+document.addEventListener('keydown',e=>{
+  const i=['KeyD','KeyF','KeyJ'].indexOf(e.code);
+  if(!e.repeat&&i>=0)hit(i);
+});
+$('pause').onclick=()=>{
+  if(mini.phase==='live'){
+    mini.phase='paused';mini.elapsed=musicTime()-mini.start;cancelAnimationFrame(mini.frame);
+    mini.bus?.disconnect();
+    $('pause').textContent='계속하기';$('judge').textContent='잠시 멈춤';
+  }else{
+    if(mini.bus){audio.resume();connectShow()}
+    mini.phase='live';mini.start=musicTime()-mini.elapsed;
+    mini.nextBeat=Math.ceil(mini.elapsed/beat);
+    $('pause').textContent='일시정지';$('judge').textContent='';
+    concertFrame();
+  }
+};
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&mini?.phase==='live')$('pause').click();
+});
 const boxes=[...$('boxes').children];
 const lanes=[18,50,82];
 $('arcade').onclick=()=>{
   $('snackBest').textContent=`좌우로 움직여 냠냠 · 최고 ${state.snacks||0}/10`;
   $('seekBest').textContent=`상자를 눈으로 따라가요 · 최고 ${state.seek||0}/5`;
+  $('musicBest').textContent=`박자에 맞춰 별을 톡 · 최고 ${state.concert}점`;
   $('games').showModal();
 };
 $('closeGames').onclick=()=>$('games').close();
-$('fetchChoice').onclick=()=>{$('games').close();$('play').click()};
+$('concert').onclick=$('play').onclick=()=>startMini('concert');
 $('home').onclick=()=>$('summary').close();
 for(const kind of ['snacks','seek'])$(kind).onclick=()=>startMini(kind);
 function startMini(kind){
   $('games').close();$('summary').close();
-  if(game||mini||state.nap)return;
+  if(mini||state.nap)return;
   relax();clearTimeout(actionTimer);pet.classList.remove('jump');$('item').textContent='';
   const hiding=kind==='seek';
   mini={kind,total:hiding?5:10,count:0,points:0,x:50};
   scene.classList.add('mini');scene.classList.toggle('hiding',hiding);
-  $('left').hidden=$('right').hidden=hiding;
-  $('drop').hidden=hiding;$('boxes').hidden=!hiding;
+  $('left').hidden=$('right').hidden=kind!=='snacks';
+  $('drop').hidden=kind!=='snacks';$('boxes').hidden=!hiding;
   render();
+  if(kind==='concert')return prepareShow();
   if(hiding)hideRound();else snackRound();
 }
 function endMini(done){
   const {kind,points,total,timer,frame}=mini;
   clearTimeout(timer);cancelAnimationFrame(frame);
-  mini=null;scene.classList.remove('mini','hiding');
+  const music=kind==='concert';
+  const {perfect,maxCombo,hits}=mini;
+  if(music){
+    mini.bus?.disconnect();
+    $('stage').hidden=$('sound').hidden=$('pause').hidden=true;
+    $('sound').disabled=false;
+  }
+  mini=null;scene.classList.remove('mini','hiding','concert');
   $('drop').hidden=$('boxes').hidden=true;
   pet.hidden=false;pet.removeAttribute('style');pet.classList.remove('happy');
   if(!done){say('다음에 또 놀자!');render();return}
-  const xp=points*(kind==='seek'?3:2);
+  const xp=music?Math.ceil(points/160):points*(kind==='seek'?3:2);
   const high=points>(state[kind]||0);
   if(high)state[kind]=points;
-  const mood=Math.min(100-state.mood,points*2);
+  const mood=Math.min(100-state.mood,music?Math.ceil(hits/2):points*2);
   const food=kind==='snacks'?Math.min(100-state.food,points*2):0;
   gain(food,mood,0,xp,points?'같이 놀아서 신나!':'다시 도전해 보자!');
   $('score').textContent=`${high?'🏆 신기록!':points?'🐶 잘했어!':'🐾 아쉬워!'} ${points}/${total}`;
   $('prize').textContent=`하트 +${xp} · 행복 +${mood}`+(kind==='snacks'?` · 포만감 +${food}`:'');
+  if(music){
+    $('score').textContent=`${high?'🏆 신기록! ':''}${points} / 3200점`;
+    $('prize').prepend(`PERFECT ${perfect} · GOOD ${hits-perfect} · 놓침 ${melody.length-hits}`,document.createElement('br'),`최대 ${maxCombo} 콤보 · `);
+  }
   $('again').onclick=()=>startMini(kind);
   $('summary').showModal();
 }
